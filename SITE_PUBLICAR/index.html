@@ -7,16 +7,16 @@
   <!-- Sistema interno: não aparecer em buscadores (1.12.0). -->
   <meta name="robots" content="noindex,nofollow">
   <title>Inventário | Controle de equipamentos</title>
-  <link rel="icon" type="image/png" href="assets/logo-inventario.png?v=1.12.0">
+  <link rel="icon" type="image/png" href="assets/logo-inventario.png?v=1.12.1">
   <!-- App instalavel (1.6.0): area de trabalho e tela inicial do celular. -->
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=1.12.0">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=1.12.1">
   <meta name="theme-color" content="#142033">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Inventário">
   <meta name="application-name" content="Inventário">
-  <link rel="stylesheet" href="styles.css?v=1.12.0">
+  <link rel="stylesheet" href="styles.css?v=1.12.1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js" integrity="sha384-TcHRA3zBbn+Lexh5n+Oil4guNPOS3rjNDpGRAN46u/s/mB2IZ50ceC6TYDU2yvgK" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js" integrity="sha384-c9d8RFSL+u3exBOJ4Yp3HUJXS4znl9f+z66d1y54ig+ea249SpqR+w1wyvXz/lk+" crossorigin="anonymous"></script>
@@ -51,7 +51,7 @@
   <a class="skip-link" href="#mainContent">Pular para o conteúdo</a>
   <div id="loginView" class="login-wrap">
     <form id="loginForm" class="login-card">
-      <div class="brand-mark brand-mark-logo"><img class="app-logo" src="assets/logo-inventario.png?v=1.12.0" alt="" width="42" height="42"></div><h1>Inventário</h1><p class="muted">Controle compartilhado de equipamentos</p>
+      <div class="brand-mark brand-mark-logo"><img class="app-logo" src="assets/logo-inventario.png?v=1.12.1" alt="" width="42" height="42"></div><h1>Inventário</h1><p class="muted">Controle compartilhado de equipamentos</p>
       <label>E-mail<input id="email" type="email" required autocomplete="username" placeholder="voce@empresa.com"></label>
       <label>Senha<input id="password" type="password" required autocomplete="current-password" placeholder="Sua senha"></label>
       <button class="primary full" type="submit">Entrar</button>
@@ -62,7 +62,7 @@
       <footer class="site-footer" aria-label="Propriedade e versão do sistema">
         <span>&copy; 2026 <strong>Fbiol</strong> · Todos os direitos reservados</span>
         <span class="site-footer-separator" aria-hidden="true">•</span>
-        <span>Versão 1.12.0</span>
+        <span>Versão 1.12.1</span>
       </footer>
   </div>
 
@@ -104,7 +104,7 @@
   <div id="toast" class="toast hidden" aria-hidden="true"></div>
   <div id="appView" class="app hidden">
     <aside class="sidebar">
-      <div class="brand"><div class="brand-mark brand-mark-logo"><img class="app-logo" src="assets/logo-inventario.png?v=1.12.0" alt="" width="42" height="42"></div><div><strong>Inventário</strong><small>Gestão de equipamentos</small></div></div>
+      <div class="brand"><div class="brand-mark brand-mark-logo"><img class="app-logo" src="assets/logo-inventario.png?v=1.12.1" alt="" width="42" height="42"></div><div><strong>Inventário</strong><small>Gestão de equipamentos</small></div></div>
       <nav id="mainNav" class="side-nav" aria-label="Principal">
         <div class="nav-group nav-primary">
           <p class="nav-label">Operação</p>
@@ -136,7 +136,7 @@
       </header>
       <p id="globalMessage" class="message" aria-live="polite"></p>
       <section id="dashboardPage" class="page">
-        <div id="installCard" class="panel install-card hidden"><img src="assets/icone-192-v2.png?v=1.12.0" alt="" width="44" height="44"><div class="install-text"><strong>Instale o Inventário</strong><small id="installText">Abra direto da área de trabalho ou da tela inicial do celular, em janela própria.</small></div><button id="installBtn" class="primary hidden" type="button">Instalar</button><button id="installClose" class="secondary install-close" type="button" aria-label="Não mostrar de novo">✕</button></div>
+        <div id="installCard" class="panel install-card hidden"><img src="assets/icone-192-v2.png?v=1.12.1" alt="" width="44" height="44"><div class="install-text"><strong>Instale o Inventário</strong><small id="installText">Abra direto da área de trabalho ou da tela inicial do celular, em janela própria.</small></div><button id="installBtn" class="primary hidden" type="button">Instalar</button><button id="installClose" class="secondary install-close" type="button" aria-label="Não mostrar de novo">✕</button></div>
         <div class="stats">
           <article class="stat-card tone-total"><span><i class="dot" aria-hidden="true"></i>Total<span class="stat-long"> de equipamentos</span></span><strong id="statTotal">—</strong><div class="stat-bar" aria-hidden="true"><i style="width:100%"></i></div><small>Itens cadastrados no ciclo atual</small></article>
           <article class="stat-card tone-ok"><span><i class="dot" aria-hidden="true"></i>Disponíveis<em id="statAvailableShare" class="stat-share"></em></span><strong id="statAvailable">—</strong><div class="stat-bar" aria-hidden="true"><i id="statAvailableBar"></i></div><small>Prontos para retirada</small></article>
@@ -317,7 +317,7 @@
         <span class="site-footer-separator" aria-hidden="true">•</span>
         <button class="footer-link" type="button" data-page="privacy">Privacidade</button>
         <span class="site-footer-separator" aria-hidden="true">•</span>
-        <span>Versão 1.12.0</span>
+        <span>Versão 1.12.1</span>
       </footer>
     </main>
   </div>
@@ -368,7 +368,7 @@
   </div></dialog>
   <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js" integrity="sha384-2p6U+1mmqF10USehFeRiyG2ESG9FwIqN+jxULn5w9jjQIihSn9Pt13dVCn/Hawjn" crossorigin="anonymous"></script>
-  <script src="termo-fontes.js?v=1.12.0"></script>
+  <script src="termo-fontes.js?v=1.12.1"></script>
   <dialog id="qrLabelsDialog" aria-labelledby="qrLabelsTitle"><div class="dialog-form">
     <div class="dialog-head"><div><h2 id="qrLabelsTitle">Etiquetas QR Code em A4</h2><p class="muted">Todos os equipamentos do ciclo atual, com 12 etiquetas por folha.</p></div><button type="button" class="icon-button" data-close="qrLabelsDialog" aria-label="Fechar etiquetas">×</button></div>
     <p id="qrLabelsMessage" class="message" role="status" aria-live="polite"></p>
@@ -389,19 +389,19 @@
   </div></dialog>
   <template id="privacyNoticeTpl">
     <p><strong>Quem é responsável:</strong> a Embrag e a ASBRAS, que usam o Inventário em conjunto para controlar os equipamentos da equipe. É um sistema de uso interno das duas empresas.</p>
-    <p><strong>Que dados guarda:</strong> nome, CPF, telefone (opcional), e-mail e perfil de quem tem acesso; as retiradas e devoluções (equipamento, data, local da ação e estado); o termo de responsabilidade de cada retirada, com nome e CPF; e o registro das ações administrativas (auditoria), sem CPF, telefone ou senha. A câmera usada para ler o QR Code funciona só no aparelho, sem gravar imagem.</p>
+    <p><strong>Que dados guarda:</strong> nome, CPF, telefone (opcional), e-mail, perfil e último acesso de quem usa o sistema; as retiradas e devoluções (equipamento, data, local da ação e estado); o termo de responsabilidade de cada retirada, com nome e CPF; e o registro das ações administrativas (auditoria), com o e-mail de quem fez a ação, sem CPF, telefone ou senha. A câmera usada para ler o QR Code funciona só no aparelho, sem gravar imagem.</p>
     <p><strong>Para quê:</strong> saber quem está com cada equipamento, emitir o termo de responsabilidade, identificar devoluções atrasadas, apurar perdas e danos e manter a segurança do sistema.</p>
     <p><strong>Base legal (LGPD):</strong> a relação de trabalho ou de prestação de serviço com as empresas (art. 7º, V); o exercício regular de direitos, para apurar perdas e danos (art. 7º, VI); e o legítimo interesse e a segurança, para a auditoria (art. 7º, IX).</p>
-    <p><strong>Quem acessa:</strong> CPF e telefone, só administradores; o termo de responsabilidade, só a própria pessoa e os administradores; o restante, a equipe autorizada, conforme o perfil. Nada é vendido nem compartilhado fora da Embrag e da ASBRAS.</p>
-    <p><strong>Onde ficam:</strong> num banco de dados protegido do Supabase, em servidores nos Estados Unidos (Oregon), com cópia de segurança diária criptografada. O site fica no GitHub e não guarda dados. Não usamos cookies de rastreamento, anúncios nem inteligência artificial.</p>
-    <p><strong>Por quanto tempo:</strong> os dados de acesso, até a pessoa deixar de usar o sistema; as retiradas, devoluções e termos de responsabilidade, por 5 anos depois da devolução, para apurar perdas e danos. Depois disso, são excluídos.</p>
+    <p><strong>Quem acessa:</strong> CPF e telefone, só administradores; o termo de responsabilidade, só a própria pessoa e os administradores; o restante, a equipe autorizada, conforme o perfil. Nada é vendido. Alguns fornecedores participam do funcionamento: Supabase (banco de dados e login), GitHub (site e cópias de segurança), Cloudflare (cópias de segurança) e jsDelivr e SheetJS (partes do programa; recebem só o endereço de internet e o tipo de navegador). Ao criar ou trocar uma senha, o serviço Have I Been Pwned confere se ela já vazou, sem receber a senha nem saber de quem é.</p>
+    <p><strong>Onde ficam:</strong> num banco de dados protegido do Supabase, em servidores nos Estados Unidos (Oregon). Todo dia é feita uma cópia de segurança criptografada, guardada no GitHub por 14 dias e também na Cloudflare. Não usamos cookies de rastreamento, anúncios nem inteligência artificial.</p>
+    <p><strong>Por quanto tempo:</strong> os dados de acesso, até a conta ser excluída; as retiradas, devoluções e termos de responsabilidade, por 5 anos depois da devolução, para apurar perdas e danos; a auditoria, por 5 anos. Se a conta for excluída antes, os termos (com nome e CPF) e a auditoria (com e-mail) continuam guardados até o fim desse prazo. Depois dele, a exclusão é feita pelo administrador; ela não é automática. As cópias de segurança podem manter os dados por mais algum tempo.</p>
     <p><strong>Seus direitos:</strong> saber quais dados seus estão no sistema, receber uma cópia, pedir correção e, quando a lei permitir, a exclusão. Fale com o administrador do sistema; a resposta vem em até 15 dias.</p>
-    <p class="muted">Atualizado em 20/11/2026.</p>
+    <p class="muted">Atualizado em 24/12/2026.</p>
   </template>
-  <script src="importar-planilha.js?v=1.12.0"></script>
-  <script src="qr-etiquetas.js?v=1.12.0"></script>
-  <script src="termos.js?v=1.12.0"></script>
-  <script src="exportacoes.js?v=1.12.0"></script>
-  <script src="app.js?v=1.12.0"></script>
-  <script src="instalar.js?v=1.12.0"></script>
+  <script src="importar-planilha.js?v=1.12.1"></script>
+  <script src="qr-etiquetas.js?v=1.12.1"></script>
+  <script src="termos.js?v=1.12.1"></script>
+  <script src="exportacoes.js?v=1.12.1"></script>
+  <script src="app.js?v=1.12.1"></script>
+  <script src="instalar.js?v=1.12.1"></script>
 </body></html>
