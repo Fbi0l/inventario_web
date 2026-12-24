@@ -1,6 +1,11 @@
 # inventario_web
 Sistema de inventário patrimonial
 
+### Aviso de privacidade (1.12.1)
+
+- O aviso passou a dizer que a exclusão depois do prazo é feita pelo administrador, que os termos e a auditoria continuam guardados após a exclusão da conta, quais fornecedores participam e onde ficam as cópias de segurança. O registro de tratamento (`docs/lgpd`) acompanha.
+- Só o site muda: não há SQL nem função para publicar. O termo de uso não mudou, então ninguém precisa aceitar de novo.
+
 ### Revisão geral (1.12.0)
 
 Correções da revisão geral de 24/12/2026, sem mudar regras de acesso nem o visual.
