@@ -1,4 +1,4 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.118.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -80,6 +80,13 @@ Deno.serve(async (req: Request) => {
       .select("perfil").eq("usuario_id", authData.user.id).single();
     if (roleError || requester?.perfil !== "administrador") {
       return response({ error: "Somente administradores podem gerenciar usuários." }, 403);
+    }
+
+    // Conta bloqueada nao administra usuarios, mesmo com o login ainda dentro da validade (1.12.0).
+    const { data: account, error: accountError } = await admin.auth.admin.getUserById(authData.user.id);
+    const bannedUntil = account?.user?.banned_until;
+    if (accountError || !account?.user || (bannedUntil && new Date(bannedUntil) > new Date())) {
+      return response({ error: "Acesso bloqueado. Fale com outro administrador." }, 403);
     }
 
     // Trilha de auditoria (1.5.0). Falha ao registrar nao desfaz a acao ja concluida,
@@ -274,6 +281,8 @@ Deno.serve(async (req: Request) => {
 
     return response({ error: "Ação não reconhecida." }, 400);
   } catch (error) {
-    return response({ error: error instanceof Error ? error.message : "Erro interno." }, 500);
+    // O detalhe tecnico fica so no log da funcao (1.12.0).
+    console.error("Erro inesperado", error instanceof Error ? error.message : String(error));
+    return response({ error: "Erro interno. Tente de novo em instantes." }, 500);
   }
 });

@@ -1,6 +1,7 @@
 # Foto APROVADA da configuracao de seguranca do Supabase (scripts/auditoria-supabase.sh).
 # Gerada em 29/10/2026 a partir do projeto oficial, ja considerando ATUALIZACAO_1_5_2_AUDITORIA_LEITURA.sql e ATUALIZACAO_1_5_4_CONVITES_ADMIN_EXCLUIDO.sql.
 # Atualizada em 20/11/2026 com ATUALIZACAO_1_11_0_TERMO_USO.sql (funcao aceitar_termo_uso).
+# Atualizada em 24/12/2026 com ATUALIZACAO_1_12_0_REVISAO.sql (validar_datas_movimentacao).
 # Se uma mudanca de seguranca for INTENCIONAL, atualize este arquivo no mesmo PR:
 #   bash scripts/auditoria-supabase.sh --gerar > docs/auditoria-supabase-esperado.txt
 # (e recoloque este cabecalho). Linhas iniciadas por # sao ignoradas.
@@ -44,6 +45,7 @@ funcao | registrar_retirada_termo(p_equipamento_id uuid, p_retirante_id uuid, p_
 funcao | reservar_convite_cadastro(p_hash text, p_reserva uuid) | definer=true config=search_path="" executa=service_role
 funcao | restaurar_inventario(p_ciclo_id uuid) | definer=true config=search_path="" executa=authenticated,service_role
 funcao | rls_auto_enable() | definer=true config=search_path=pg_catalog executa=service_role
+funcao | validar_datas_movimentacao() | definer=false config=search_path="" executa=service_role
 funcao | validar_movimentacao_ciclo() | definer=false config=search_path="" executa=PUBLIC,anon,authenticated,service_role
 gatilho | auditoria :: trg_auditoria_sem_truncate | ativo=true funcao=auditoria_somente_inclusao
 gatilho | auditoria :: trg_auditoria_somente_inclusao | ativo=true funcao=auditoria_somente_inclusao
@@ -53,6 +55,7 @@ gatilho | equipamentos :: trg_auditar_equipamentos | ativo=true funcao=auditar_e
 gatilho | equipamentos :: trg_proteger_situacao_em_uso | ativo=true funcao=proteger_situacao_em_uso
 gatilho | importacoes_equipamentos :: trg_auditar_importacoes | ativo=true funcao=auditar_importacao
 gatilho | movimentacoes :: trg_auditar_movimentacoes | ativo=true funcao=auditar_edicao_direta
+gatilho | movimentacoes :: trg_validar_datas_movimentacao | ativo=true funcao=validar_datas_movimentacao
 gatilho | movimentacoes :: trg_validar_movimentacao_ciclo | ativo=true funcao=validar_movimentacao_ciclo
 permissao-tabela | auditoria authenticated | SELECT
 permissao-tabela | ciclos_arquivados authenticated | SELECT

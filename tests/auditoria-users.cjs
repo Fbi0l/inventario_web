@@ -13,8 +13,8 @@ try{
  code=require('node:module').stripTypeScriptTypes(src);
 }
 const ADMIN='aaaaaaaa-0000-0000-0000-000000000001',ALVO='bbbbbbbb-0000-0000-0000-000000000002';
-let requesterRole,audits,failUpsert,invites;
-const reset=()=>{requesterRole='administrador';audits=[];failUpsert=false;
+let requesterRole,requesterBan,audits,failUpsert,invites;
+const reset=()=>{requesterRole='administrador';requesterBan=null;audits=[];failUpsert=false;
  invites=[{id:'cccccccc-0000-0000-0000-000000000001',criado_em:'2026-10-28T20:00:00Z',expira_em:'2099-01-01T00:00:00Z',criado_por:ADMIN,usado_em:null,token_hash:'segredo'}];};
 const rows={perfis_usuarios:{[ALVO]:{perfil:'consulta'}},dados_retirantes:{[ALVO]:{nome:'Pessoa Alvo',cpf:'52998224725',telefone:''}}};
 // Simula o query builder do supabase-js para as chamadas usadas pela funcao.
@@ -30,13 +30,15 @@ const table=name=>{let id=null,filters=[],patch=null,cols=null;const q={
 };return q;};
 const createClient=()=>({from:table,auth:{getUser:async()=>({data:{user:{id:ADMIN,email:'admin@example.invalid'}}}),admin:{
  createUser:async({email})=>({data:{user:{id:'novo',email}}}),
- getUserById:async id=>({data:{user:{id,email:'alvo@example.invalid'}}}),
+ getUserById:async id=>({data:{user:{id,email:'alvo@example.invalid',banned_until:id===ADMIN?requesterBan:null}}}),
  deleteUser:async()=>({}),updateUserById:async()=>({})}}});
 let handler;new Function('createClient','Deno',code)(createClient,{env:{get:()=>'test-env'},serve:fn=>handler=fn});
 const call=async body=>{const r=await handler(new Request('https://example.invalid',{method:'POST',headers:{Authorization:'Bearer t','Content-Type':'application/json'},body:JSON.stringify(body)}));return{status:r.status,body:await r.json()}};
 const last=()=>audits.at(-1);
 const INV='cccccccc-0000-0000-0000-000000000001';
 (async()=>{
+ // Administrador bloqueado, com login ainda valido, e recusado (1.12.0).
+ reset();requesterBan='2099-01-01T00:00:00Z';assert.equal((await call({action:'list'})).status,403);assert.equal(audits.length,0);
  reset();let r=await call({action:'invite'});assert.equal(r.status,200);assert.equal(last().acao,'gerou_convite');assert.equal(last().entidade_id,'novo-convite');assert.equal(r.body.id,'novo-convite');assert.equal(last().autor_id,ADMIN);assert.equal(last().autor_email,'admin@example.invalid');
  assert.ok(!JSON.stringify(last()).includes(r.body.token),'token do convite nao vai para a auditoria');
  reset();r=await call({action:'create',email:'novo@example.invalid',password:'senha-secreta-1',name:'Pessoa Nova',cpf:'52998224725',perfil:'operador'});

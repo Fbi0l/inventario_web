@@ -1,4 +1,4 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.118.0";
 const corsHeaders={
   "Access-Control-Allow-Origin":"*",
   "Access-Control-Allow-Headers":"authorization,x-client-info,apikey,content-type",
@@ -78,7 +78,9 @@ Deno.serve(async(req:Request)=>{
   if(auditError)console.error("Falha ao registrar auditoria",auditError.message);
   return response({message:"Cadastro criado como Consulta. O administrador pode alterar o perfil em Usuarios."},201);
  }catch(error){
-  return response({error:error instanceof Error?error.message:"Erro no cadastro."},500);
+  // Quem se cadastra ainda nao tem conta: o detalhe tecnico fica so no log da funcao (1.12.0).
+  console.error("Erro no cadastro por convite",error instanceof Error?error.message:String((error as {message?:string})?.message||error));
+  return response({error:"Não foi possível concluir o cadastro. Tente de novo ou fale com o administrador."},500);
  }finally{
   if(createdUser){const {error}=await admin.auth.admin.deleteUser(createdUser);if(error)console.error("Falha ao reverter usuário",error.message);}
   if(hash&&reservation){const {error}=await admin.rpc("liberar_convite_cadastro",{p_hash:hash,p_reserva:reservation});if(error)console.error("Falha ao liberar reserva",error.message);}

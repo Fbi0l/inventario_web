@@ -64,7 +64,7 @@ window.InventoryImport=(()=>{
      item.avarias_retirada=choice.avarias_retirada;
      if(!holder||!item.retirada_em||!item.local_acao.trim()||typeof item.avarias_retirada!=='boolean'){
       status='pending';reason='Confira retirante, data, local e avarias';
-     }else if(!Number.isFinite(Date.parse(item.retirada_em))||Date.parse(item.retirada_em)>Date.now()||item.local_acao.length>150){
+     }else if(!Number.isFinite(Date.parse(item.retirada_em))||Date.parse(item.retirada_em)>Date.now()||new Date(item.retirada_em).getFullYear()<1900||item.local_acao.length>150){
       errors.push('Data da retirada ou local inválido');
      }else reason='Retirada vinculada a '+holder.nome;
     }else if(policy==='available'){
@@ -110,10 +110,11 @@ function openImport(){if(!canManageEquipment()){denyAction();return;}resetImport
 async function readImportFile(){
  if(importBusy)return;const file=$('importFile').files[0];const request=++importReadId;
  importSuccess=false;importBook=null;importRows=[];importPrepared=[];importLot=null;$('confirmImportBtn').disabled=true;$('importPreviewBody').innerHTML='';$('importPreviewSummary').textContent='';
- $('importSheet').innerHTML='<option value="">Carregando…</option>';
+ $('importSheet').innerHTML='<option value="">Selecione um arquivo…</option>';
  if(!file)return;
  if(file.size>10*1024*1024){message('importMessage','O arquivo deve ter no máximo 10 MB.');return;}
  if(!/\.(xlsx|xlsm|csv)$/i.test(file.name)){message('importMessage','Selecione um arquivo .xlsx, .xlsm ou .csv.');return;}
+ $('importSheet').innerHTML='<option value="">Carregando…</option>';
  message('importMessage','Lendo a planilha e conferindo os equipamentos atuais…',true);
  try{
   const X=await loadSheetJs(),buffer=await file.arrayBuffer();if(request!==importReadId)return;
@@ -128,25 +129,30 @@ async function readImportFile(){
   $('importSheet').innerHTML=book.SheetNames.map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join('');
   $('importSheet').value=book.SheetNames.find(n=>InventoryImport.normalize(n)==='cadastro')||book.SheetNames[0];
   chooseImportSheet();
- }catch(e){if(request===importReadId)message('importMessage','Não foi possível ler: '+e.message);}
+ }catch(e){if(request===importReadId)message('importMessage','Não foi possível ler: '+friendlyError(e));}
 }
 function chooseImportSheet(){
  if(importBusy||!importBook||importSuccess)return;
  try{importAssignments={};importRows=InventoryImport.parseWorkbook(window.XLSX,importBook,$('importSheet').value);renderImportPreview();}
  catch(e){importRows=[];importPrepared=[];$('importPreviewBody').innerHTML='';$('confirmImportBtn').disabled=true;message('importMessage',e.message);}
 }
-function renderImportPreview(){
+/* keepRows: atualiza só a situação de cada linha, sem redesenhar o campo que está sendo preenchido (1.12.0). */
+function renderImportPreview(keepRows=false){
  if(importBusy||importSuccess)return;
  importPrepared=InventoryImport.prepare(importRows,importExisting,$('importInUsePolicy').value,importHolders,importAssignments);
  const counts={ready:0,duplicate:0,invalid:0,pending:0,ignored:0};importPrepared.forEach(r=>counts[r.status]++);
  $('importPreviewSummary').textContent=`${importRows.length} linha(s): ${counts.ready} pronta(s), ${counts.duplicate} duplicada(s), ${counts.invalid} inválida(s), ${counts.ignored} ignorada(s), ${counts.pending} aguardando escolha.`;
- renderImportRows();
+ if(keepRows===true)updateImportStatus();else renderImportRows();
  $('confirmImportBtn').textContent=`Importar ${counts.ready} equipamento(s)`;
  $('confirmImportBtn').disabled=!counts.ready||!!counts.pending;
  message('importMessage',counts.pending?($('importInUsePolicy').value==='linked'?'Complete e confira os dados da retirada de cada item Em uso.':'Escolha como tratar os itens Em uso antes de confirmar.'):counts.invalid?'As linhas inválidas não serão enviadas. Confira a prévia.':importRows.length?'Prévia pronta. Confira antes de importar.':'A aba não contém equipamentos.',!counts.pending&&!counts.invalid);
 }
+function updateImportStatus(){
+ const rows=$('importPreviewBody').rows;
+ importPrepared.forEach(({status,reason},i)=>{const cell=rows[i]?.lastElementChild;if(cell){cell.textContent=reason;cell.className=status==='ready'?'':'danger';}});
+}
 function renderImportRows(){
- $('importPreviewBody').innerHTML=importPrepared.map(({item:r,status,reason})=>`<tr><td>${r.linha}</td><td>${esc(r.tag)}</td><td>${esc(r.patrimonio||'Não informado')}</td><td>${esc(r.descricao)}</td><td>${esc(r.estado)}</td><td>${esc(r.situacao)}</td><td>${esc(r.responsavel||'Não informado')}${r.situacao==='Em uso'&&$('importInUsePolicy').value==='linked'&&!['duplicate','ignored'].includes(status)?`<label>Retirante<select data-import-line="${r.linha}" data-import-field="retirante_id"><option value="">Selecione…</option>${importHolders.map(h=>`<option value="${esc(h.usuario_id)}" ${h.usuario_id===r.retirante_id?'selected':''}>${esc(h.nome)} (${esc(h.usuario_id.slice(0,8))})</option>`).join('')}</select></label><label>Data e hora da retirada<input type="datetime-local" data-import-line="${r.linha}" data-import-field="retirada_em" value="${r.retirada_em?esc(localDateTime(new Date(r.retirada_em))):''}"></label><label>Local da ação<input maxlength="150" data-import-line="${r.linha}" data-import-field="local_acao" value="${esc(r.local_acao)}"></label><label>Avarias na retirada<select data-import-line="${r.linha}" data-import-field="avarias_retirada"><option value="">Confira…</option><option value="false" ${r.avarias_retirada===false?'selected':''}>Sem avarias</option><option value="true" ${r.avarias_retirada===true?'selected':''}>Com avarias</option></select></label>`:''}</td><td class="${status==='ready'?'':'danger'}">${esc(reason)}</td></tr>`).join('');
+ $('importPreviewBody').innerHTML=importPrepared.map(({item:r,status,reason})=>`<tr><td>${r.linha}</td><td>${esc(r.tag)}</td><td>${esc(r.patrimonio||'Não informado')}</td><td>${esc(r.descricao)}</td><td>${esc(r.estado)}</td><td>${esc(r.situacao)}</td><td>${esc(r.responsavel||'Não informado')}${r.situacao==='Em uso'&&$('importInUsePolicy').value==='linked'&&!['duplicate','ignored'].includes(status)?`<div class="import-fields"><label>Retirante<select data-import-line="${r.linha}" data-import-field="retirante_id"><option value="">Selecione…</option>${importHolders.map(h=>`<option value="${esc(h.usuario_id)}" ${h.usuario_id===r.retirante_id?'selected':''}>${esc(h.nome)} (${esc(h.usuario_id.slice(0,8))})</option>`).join('')}</select></label><label>Data e hora da retirada<input type="datetime-local" data-import-line="${r.linha}" data-import-field="retirada_em" value="${r.retirada_em?esc(localDateTime(new Date(r.retirada_em))):''}"></label><label>Local da ação<input maxlength="150" data-import-line="${r.linha}" data-import-field="local_acao" value="${esc(r.local_acao)}"></label><label>Avarias na retirada<select data-import-line="${r.linha}" data-import-field="avarias_retirada"><option value="">Confira…</option><option value="false" ${r.avarias_retirada===false?'selected':''}>Sem avarias</option><option value="true" ${r.avarias_retirada===true?'selected':''}>Com avarias</option></select></label></div>`:''}</td><td class="${status==='ready'?'':'danger'}">${esc(reason)}</td></tr>`).join('');
 }
 function setImportBusy(value){
  importBusy=value;document.querySelectorAll('#importPreviewBody input,#importPreviewBody select').forEach(el=>el.disabled=value||importSuccess);for(const id of ['importFile','importSheet','importInUsePolicy','confirmImportBtn'])$(id).disabled=value;
@@ -171,7 +177,7 @@ async function confirmEquipmentImport(){
   for(const row of importPrepared)if(row.status==='ready')row.reason='Importado';
   renderImportRows();
   $('confirmImportBtn').textContent='Importação concluída';
- }catch(e){message('importMessage','Não foi possível confirmar: '+e.message+'. Se houve falha de conexão, tente novamente: o mesmo lote não será importado duas vezes.');}
+ }catch(e){message('importMessage','Não foi possível confirmar: '+friendlyError(e)+' Se houve falha de conexão, tente novamente: o mesmo lote não será importado duas vezes.');}
  finally{
   setImportBusy(false);if(!$('importDialog').open){resetImport();return;}if(importSuccess){$('confirmImportBtn').disabled=true;for(const id of ['importFile','importSheet','importInUsePolicy'])$(id).disabled=true;}
   else $('confirmImportBtn').disabled=!importPrepared.some(r=>r.status==='ready')||importPrepared.some(r=>r.status==='pending');
@@ -179,12 +185,12 @@ async function confirmEquipmentImport(){
 }
 document.addEventListener('DOMContentLoaded',()=>{
  $('importEquipmentBtn').addEventListener('click',openImport);$('importFile').addEventListener('change',readImportFile);
- $('importSheet').addEventListener('change',chooseImportSheet);$('importInUsePolicy').addEventListener('change',renderImportPreview);
+ $('importSheet').addEventListener('change',chooseImportSheet);$('importInUsePolicy').addEventListener('change',()=>renderImportPreview());
  $('importPreviewBody').addEventListener('change',e=>{
   const el=e.target,line=el.dataset.importLine,field=el.dataset.importField;if(!line||!field||importBusy||importSuccess)return;
   let value=el.value;if(field==='retirada_em')value=value?new Date(value).toISOString():'';
   if(field==='avarias_retirada')value=value===''?undefined:value==='true';
-  (importAssignments[line]||={})[field]=value;renderImportPreview();
+  (importAssignments[line]||={})[field]=value;renderImportPreview(true);
  });
  $('confirmImportBtn').addEventListener('click',confirmEquipmentImport);
  $('importDialog').addEventListener('cancel',e=>{if(importBusy)e.preventDefault();});
