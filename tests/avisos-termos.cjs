@@ -17,7 +17,7 @@ async function scenario(rpcError) {
     fetchActiveEquipment:async()=>({data:[{id:'eq1'}],error:null}),
     fetchActiveMovements:async()=>({data:[{id:'id1',tipo:'Retirada',devolucao_em:'2026-10-26',termo_versao:1}],error:null}),
     message:(id,msg,good)=>messages.push({id,msg,good}),
-    renderAll:()=>{},canViewTerms:()=>true,Set,Error
+    friendlyError:e=>String(e?.message||e),renderAll:()=>{},renderLists:()=>{},canViewTerms:()=>true,Set,Error
   };
   vm.createContext(ctx);vm.runInContext(load+'\n'+visible,ctx);
   await vm.runInContext('loadAll()',ctx);

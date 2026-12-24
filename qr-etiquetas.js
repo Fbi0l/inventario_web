@@ -89,9 +89,9 @@ async function openQrLabels(){
     for(const id of ['openQrLabelsPdf','downloadQrLabelsPdf']){
       const link=$(id);link.href=qrLabelsUrl;link.classList.remove('hidden');
     }
-    $('downloadQrLabelsPdf').download='etiquetas_qr_a4_'+new Date().toISOString().slice(0,10)+'.pdf';
+    $('downloadQrLabelsPdf').download='etiquetas_qr_a4_'+localDateTime(new Date()).slice(0,10)+'.pdf';
     message('qrLabelsMessage',`${equipment.length} etiqueta(s) em ${Math.ceil(equipment.length/12)} folha(s) A4. Abra o PDF e use a opção Imprimir do visualizador.`,true);
-  }catch(err){if(!cancelled())message('qrLabelsMessage','Não foi possível preparar as etiquetas: '+err.message);}
+  }catch(err){if(!cancelled())message('qrLabelsMessage','Não foi possível preparar as etiquetas: '+friendlyError(err));}
 }
 document.addEventListener('DOMContentLoaded',()=>{
   $('printAllQrBtn').addEventListener('click',openQrLabels);

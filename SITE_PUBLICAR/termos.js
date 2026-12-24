@@ -108,7 +108,7 @@ async function openEquipmentTerm(id){
     button.onclick=()=>{const a=document.createElement('a');a.href=termObjectUrl;a.download=`termo_${id}.pdf`;document.body.appendChild(a);a.click();a.remove();};
     button.disabled=false;
     message('termMessage','Termo preenchido. Clique em Baixar PDF para salvar ou imprimir.',true);
-  }catch(err){if(request===termRequest)message('termMessage','Não foi possível gerar o PDF: '+err.message+'. A devolução já registrada permanece salva; tente novamente em Termo PDF no histórico.');}
+  }catch(err){if(request===termRequest)message('termMessage','Não foi possível gerar o PDF: '+friendlyError(err)+' A devolução já registrada permanece salva; tente novamente em Termo PDF no histórico.');}
 }
 document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('termDialog').addEventListener('close',()=>{termRequest++;if(termObjectUrl){URL.revokeObjectURL(termObjectUrl);termObjectUrl=null;}});
