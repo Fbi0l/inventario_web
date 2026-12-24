@@ -1,6 +1,33 @@
 # inventario_web
 Sistema de inventário patrimonial
 
+### Revisão geral (1.12.0)
+
+Correções da revisão geral de 24/12/2026, sem mudar regras de acesso nem o visual.
+
+- **Equipamentos:** itens "Em uso" voltam a poder ser editados (a situação aparece travada e só muda pela devolução); clique duplo em Salvar não cadastra dois; excluir item com histórico explica o motivo em português.
+- **Retiradas e devoluções:** datas no futuro são recusadas na tela e no banco; os botões de ação ficam sempre visíveis no notebook e no tablet; a mensagem depois da devolução diz se há termo e quem pode ver.
+- **Listas longas:** 100 linhas por vez, com "Mostrar mais". A busca e a exportação continuam alcançando tudo.
+- **Avisos:** confirmação ou erro fora da área visível aparece em um aviso flutuante. Carregando, falha (com "Tentar de novo") e lista vazia são mensagens diferentes. Erros comuns em português.
+- **Usuários, convites, Arquivos, Auditoria e Termos** aparecem em cartões no celular.
+- **Importação:** janela mais larga, e a data da retirada pode ser digitada sem o campo se apagar.
+- **Sair** limpa da tela e da memória os dados de quem estava usando. Com o acesso salvo, o sistema carrega uma vez só.
+- **Acesso:** conta bloqueada e convites passam por uma conferência a mais no servidor.
+- O site pede aos buscadores para não aparecer nas pesquisas.
+- Testes novos: `tests/revisao-1-12-db.cjs` e `tests/revisao-1-12-ui.cjs`.
+
+**Ordem para publicar:**
+
+1. Faça backup e execute `ATUALIZACAO_1_12_0_REVISAO.sql` no SQL Editor.
+2. Republique as duas funções:
+   ```bat
+   npx.cmd supabase@latest functions deploy manage-users
+   npx.cmd supabase@latest functions deploy register-user --no-verify-jwt
+   ```
+3. Publique o site (automático pelo GitHub Pages ao juntar o pull request). O `sw.js` troca o nome do cache.
+
+O site novo funciona mesmo antes dos passos 1 e 2; as conferências do servidor só valem depois deles.
+
 ### Ícone novo no app instalado (1.11.2)
 
 - Os arquivos de ícone do app instalável ganharam nomes novos (`icone-192-v2.png`, `icone-512-v2.png`, `icone-maskable-512-v2.png`), com o mesmo desenho da 1.10.0. Com o mesmo nome de antes, o Chrome e o Edge não percebiam a troca e o atalho na área de trabalho continuava com o ícone antigo. Agora, na próxima vez que o app for aberto, o navegador nota o ícone novo e pode pedir para confirmar a troca.

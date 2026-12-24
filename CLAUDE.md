@@ -29,7 +29,12 @@ Sistema de inventário patrimonial **compartilhado pela Embrag e pela ASBRAS**: 
 
 - `npm test` (rápido, banco fictício com PGlite e interface com jsdom) e `npm run test:navegador` (Playwright: termo PDF, auditoria, convites, exportações e **acessibilidade com axe em todas as telas**, `tests/acessibilidade-ui.cjs`). Rodam no GitHub no Check-up (navegador no ubuntu-24.04).
 - Aqui no ambiente do Claude, os testes de navegador usam o Chrome instalado: `node -e "const {chromium}=require('playwright');const o=chromium.launch;chromium.launch=a=>o.call(chromium,{...a,executablePath:'/usr/bin/google-chrome'});require('./tests/acessibilidade-ui.cjs')"`.
+- `tests/revisao-1-12-db.cjs` e `tests/revisao-1-12-ui.cjs` guardam os casos da revisão geral.
 - Mudou algo? Acrescente um caso de teste.
+
+## Revisões
+
+- **24/12/2026, revisão geral** do commit `7c253e1`: nenhum achado crítico; correções na versão 1.12.0 (ver README).
 
 ## Pendências
 
