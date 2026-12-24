@@ -1,6 +1,11 @@
 # inventario_web
 Sistema de inventário patrimonial
 
+### Lista atualizada ao voltar (1.13.0)
+
+- Quando a pessoa volta para a aba (ou abre o app de novo), o sistema busca sozinho o que os outros mudaram. Não roda com uma janela aberta, para não atrapalhar quem está preenchendo, e espera pelo menos 1 minuto entre uma busca e outra. Sem internet, a lista atual continua na tela.
+- Só o site muda: não há SQL nem função para publicar. Teste: `tests/atualizar-ao-voltar-ui.cjs`.
+
 ### Aviso de privacidade (1.12.1)
 
 - O aviso passou a dizer que a exclusão depois do prazo é feita pelo administrador, que os termos e a auditoria continuam guardados após a exclusão da conta, quais fornecedores participam e onde ficam as cópias de segurança. O registro de tratamento (`docs/lgpd`) acompanha.
