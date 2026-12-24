@@ -155,6 +155,7 @@ async function fetchActiveMovements(){
 async function loadAll(){
   if(!db||!state.perfil)return;
   const userId=state.user?.id;
+  loadSeq++;
   message('globalMessage','Carregando dados…',true);
   const [e,m]=await Promise.all([fetchActiveEquipment(),fetchActiveMovements()]);
   // Saiu ou trocou de conta enquanto carregava: descarta a resposta.
@@ -163,13 +164,37 @@ async function loadAll(){
     if(state.dataStatus!=='ready'){state.dataStatus='error';renderLists();}
     message('globalMessage','Erro ao carregar: '+friendlyError(e.error||m.error));return;
   }
-  state.equipment=e.data||[];state.movements=m.data||[];state.dataStatus='ready';
+  state.equipment=e.data||[];state.movements=m.data||[];state.dataStatus='ready';lastLoadAt=Date.now();
   const erroTermos=await loadVisibleTermIds();
   if(state.user?.id!==userId)return;
   renderAll();
   if(erroTermos)message('globalMessage','Dados carregados, mas não foi possível verificar permissões dos termos: '+friendlyError(erroTermos));
   else message('globalMessage','Dados atualizados.',true);
   return !erroTermos;
+}
+/* Ao voltar para a aba, busca o que os outros mudaram (1.13.0). É silencioso: não roda com janela aberta,
+   respeita 1 minuto entre buscas e só redesenha se algo mudou. Se falhar, mantém a lista e tenta na próxima volta. */
+const REFRESH_AFTER_MS=60000;
+let loadSeq=0,lastLoadAt=0,quietLoading=false;
+async function refreshOnReturn(){
+  const blocked=()=>document.visibilityState!=='visible'||!state.perfil||state.dataStatus!=='ready'||!!document.querySelector('dialog[open]');
+  if(quietLoading||blocked()||Date.now()-lastLoadAt<REFRESH_AFTER_MS)return;
+  const userId=state.user?.id,seq=loadSeq;
+  quietLoading=true;
+  try{
+    const [e,m]=await Promise.all([fetchActiveEquipment(),fetchActiveMovements()]);
+    // Descarta se a pessoa saiu, abriu uma janela ou fez outra ação que já recarregou os dados.
+    if(e.error||m.error||state.user?.id!==userId||loadSeq!==seq||blocked())return;
+    lastLoadAt=Date.now();
+    const equipment=e.data||[],movements=m.data||[];
+    if(JSON.stringify([equipment,movements])===JSON.stringify([state.equipment,state.movements]))return;
+    state.equipment=equipment;state.movements=movements;
+    await loadVisibleTermIds();
+    if(state.user?.id!==userId||loadSeq!==seq)return;
+    if(document.querySelector('dialog[open]'))renderLists();else renderAll();
+    if(/^$|^Dados atualizados/.test($('globalMessage').textContent))message('globalMessage','Dados atualizados: houve mudanças enquanto você estava fora.',true);
+  }catch(err){console.warn('Atualização ao voltar não concluída:',err?.message||err);}
+  finally{quietLoading=false;}
 }
 const roleLabel = perfil => ({administrador:'Administrador',operador:'Operador',consulta:'Consulta'})[perfil]||'Sem perfil';
 const canManageEquipment = () => state.perfil === 'administrador';
@@ -890,3 +915,4 @@ document.addEventListener('click',e=>{
   }
   if(e.target.closest('[data-retry]')){state.dataStatus='loading';renderLists();if(state.perfil)loadAll();else if(state.user)showApp({user:state.user});}
 });
+document.addEventListener('visibilitychange',refreshOnReturn);
