@@ -1,4 +1,6 @@
-/* Etiquetas A4: QR compactos compativeis com o leitor existente. */
+/* Etiquetas A4: QR compactos compativeis com o leitor existente.
+   Tamanho 4,5 x 5,5 cm (1.14.0), para caber ao lado do touchpad: 4 colunas x 4 linhas. */
+const QR_LABELS_PER_PAGE=16;
 async function buildQrLabelsPdf(equipment,onProgress=()=>{},cancelled=()=>false){
   if(!equipment.length)throw new Error('Nenhum equipamento disponível para imprimir.');
   if(!window.PDFLib||!window.fontkit||typeof QRCode==='undefined')throw new Error('Não foi possível carregar o gerador. Atualize a página e tente novamente.');
@@ -22,7 +24,7 @@ async function buildQrLabelsPdf(equipment,onProgress=()=>{},cancelled=()=>false)
     if(result.length>2)return [fit(result[0],width,size),fit(result.slice(1).join(' '),width,size)];
     return result.map(s=>fit(s,width,size));
   };
-  const perPage=12,totalPages=Math.ceil(equipment.length/perPage);
+  const perPage=QR_LABELS_PER_PAGE,totalPages=Math.ceil(equipment.length/perPage);
   let page;
   for(let i=0;i<equipment.length;i++){
     if(cancelled())throw new Error('Geração cancelada.');
@@ -31,8 +33,8 @@ async function buildQrLabelsPdf(equipment,onProgress=()=>{},cancelled=()=>false)
       page.drawText('Etiquetas de equipamentos',{x:11*mm,y:286*mm,size:11,font:bold});
       page.drawText(`A4 • Escala 100% • Recorte nas linhas • ${Math.floor(i/perPage)+1}/${totalPages}`,{x:11*mm,y:281*mm,size:8,font});
     }
-    const item=equipment[i],cell=i%perPage,col=cell%3,row=Math.floor(cell/3);
-    const x=(11+col*64)*mm,top=(278-row*66)*mm,w=60*mm,h=62*mm;
+    const item=equipment[i],cell=i%perPage,col=cell%4,row=Math.floor(cell/4);
+    const x=(9+col*49)*mm,top=(276-row*61)*mm,w=45*mm,h=55*mm;
     page.drawRectangle({x,y:top-h,width:w,height:h,borderColor:rgb(.55,.55,.55),borderWidth:.5,borderDashArray:[3,3]});
     const container=document.createElement('div');
     // O leitor aceita {id}; evita QR denso e nao expoe dados pessoais.
@@ -40,15 +42,15 @@ async function buildQrLabelsPdf(equipment,onProgress=()=>{},cancelled=()=>false)
     const canvas=container.querySelector('canvas');
     if(!canvas)throw new Error('Seu navegador não conseguiu desenhar os QR Codes. Tente em outro navegador.');
     const png=await pdf.embedPng(canvas.toDataURL('image/png'));
-    // 4 mm de margem branca em cima/baixo; nao imprimir texto na area de silencio.
-    page.drawImage(png,{x:x+14*mm,y:top-36*mm,width:32*mm,height:32*mm});
-    const maxWidth=w-6*mm;
-    const code=fit(item.tag||item.patrimonio||item.id.slice(0,8),maxWidth,9,bold);
-    page.drawText(code,{x:x+(w-bold.widthOfTextAtSize(code,9))/2,y:top-43*mm,size:9,font:bold});
+    // 5 mm de margem branca em cima e 6 mm dos lados; nao imprimir texto na area de silencio.
+    page.drawImage(png,{x:x+6*mm,y:top-38*mm,width:33*mm,height:33*mm});
+    const maxWidth=w-3*mm;
+    const code=fit(item.tag||item.patrimonio||item.id.slice(0,8),maxWidth,10,bold);
+    page.drawText(code,{x:x+(w-bold.widthOfTextAtSize(code,10))/2,y:top-43.5*mm,size:10,font:bold});
     const description=lines(item.descricao||'Equipamento',maxWidth,8);
-    description.forEach((line,index)=>page.drawText(line,{x:x+(w-font.widthOfTextAtSize(line,8))/2,y:top-(48+index*3.6)*mm,size:8,font}));
+    description.forEach((line,index)=>page.drawText(line,{x:x+(w-font.widthOfTextAtSize(line,8))/2,y:top-(47.2+index*3.1)*mm,size:8,font}));
     const asset=fit('Patrimônio: '+(item.patrimonio||'Não informado'),maxWidth,7);
-    page.drawText(asset,{x:x+(w-font.widthOfTextAtSize(asset,7))/2,y:top-58*mm,size:7,font});
+    page.drawText(asset,{x:x+(w-font.widthOfTextAtSize(asset,7))/2,y:top-53.5*mm,size:7,font});
     onProgress(i+1,equipment.length);
     if(i%8===7)await new Promise(resolve=>setTimeout(resolve,0));
   }
@@ -58,7 +60,7 @@ async function fetchEquipmentForQrLabels(cancelled){
   const rows=[];
   for(let offset=0;offset<100000;offset+=500){
     if(cancelled())throw new Error('Geração cancelada.');
-    const {data,error}=await db.from('equipamentos').select('id,tag,patrimonio,descricao')
+    const {data,error}=await db.from('equipamentos').select('id,tag,patrimonio,descricao,categoria,marca,modelo,numero_serie,situacao')
       .is('ciclo_arquivado_id',null).order('id',{ascending:true}).range(offset,offset+499);
     if(error)throw error;
     rows.push(...(data||[]));
@@ -78,11 +80,15 @@ async function openQrLabels(){
   if(!db||!state.user||!state.perfil){denyAction();return;}
   clearQrLabelsPdf();const request=qrLabelsRequest,dialog=$('qrLabelsDialog');
   if(!dialog.open)dialog.showModal();
-  message('qrLabelsMessage','Carregando todos os equipamentos do ciclo atual…',true);
+  // Na tela Equipamentos, só o que está pesquisado ou filtrado; pelo Painel geral, todos (1.14.0).
+  const filter=state.page==='equipment'?equipmentFilter():null,filtered=!!filter?.active;
+  $('qrLabelsScope').textContent=(filtered?`Só os equipamentos filtrados (${filter.labels.map(([k,v])=>`${k}: ${v}`).join(' · ')})`:'Todos os equipamentos do ciclo atual')+`, com ${QR_LABELS_PER_PAGE} etiquetas de 4,5 × 5,5 cm por folha.`;
+  message('qrLabelsMessage','Carregando os equipamentos…',true);
   const cancelled=()=>request!==qrLabelsRequest||!dialog.open;
   try{
-    const equipment=await fetchEquipmentForQrLabels(cancelled);
+    const all=await fetchEquipmentForQrLabels(cancelled),equipment=filtered?all.filter(filter.matches):all;
     if(cancelled())return;
+    if(filtered&&!equipment.length){message('qrLabelsMessage','Nenhum equipamento corresponde à pesquisa. Mude a pesquisa ou os filtros e tente de novo.');return;}
     const bytes=await buildQrLabelsPdf(equipment,(done,total)=>message('qrLabelsMessage',`Preparando etiquetas: ${done} de ${total}…`,true),cancelled);
     if(cancelled())return;
     qrLabelsUrl=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
@@ -90,7 +96,7 @@ async function openQrLabels(){
       const link=$(id);link.href=qrLabelsUrl;link.classList.remove('hidden');
     }
     $('downloadQrLabelsPdf').download='etiquetas_qr_a4_'+localDateTime(new Date()).slice(0,10)+'.pdf';
-    message('qrLabelsMessage',`${equipment.length} etiqueta(s) em ${Math.ceil(equipment.length/12)} folha(s) A4. Abra o PDF e use a opção Imprimir do visualizador.`,true);
+    message('qrLabelsMessage',`${equipment.length} etiqueta(s) em ${Math.ceil(equipment.length/QR_LABELS_PER_PAGE)} folha(s) A4. Abra o PDF e use a opção Imprimir do visualizador.`,true);
   }catch(err){if(!cancelled())message('qrLabelsMessage','Não foi possível preparar as etiquetas: '+friendlyError(err));}
 }
 document.addEventListener('DOMContentLoaded',()=>{
