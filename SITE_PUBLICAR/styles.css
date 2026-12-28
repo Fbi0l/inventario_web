@@ -310,3 +310,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   #movementBody td.cell-status{flex:1 1 100%;justify-content:flex-start}
   .import-fields{grid-template-columns:1fr;min-width:210px}
 }
+/* Pesquisa nos relatórios e aviso do filtro (1.14.0). */
+.report-search{grid-column:1/-1}
+#equipmentFilterInfo:empty{display:none}

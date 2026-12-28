@@ -1,6 +1,15 @@
 # inventario_web
 Sistema de inventário patrimonial
 
+### Relatório e etiquetas só do que foi pesquisado (1.14.0)
+
+- **Equipamentos:** o botão Exportar e as Etiquetas QR (A4) saem só com o que a lista mostra (pesquisa, categoria e situação). Sem filtro, sai tudo, como antes. O arquivo traz a pesquisa no cabeçalho e no nome.
+- **Relatórios:** novo campo de pesquisa. Quem pesquisa em Equipamentos e abre Relatórios já encontra a mesma pesquisa preenchida.
+- **Etiquetas menores:** 3,5 × 4,5 cm (eram 6 × 6,2 cm), 25 por folha A4. As já coladas continuam valendo.
+- **Painel geral:** o atalho "Imprimir etiquetas QR" continua gerando todas.
+- A pesquisa aceita o plural: "notebooks" encontra "Notebook Dell".
+- Só o site muda: não há SQL nem função para publicar. Teste: `tests/filtro-exportacao-ui.cjs`.
+
 ### Lista atualizada ao voltar (1.13.0)
 
 - Quando a pessoa volta para a aba (ou abre o app de novo), o sistema busca sozinho o que os outros mudaram. Não roda com uma janela aberta, para não atrapalhar quem está preenchendo, e espera pelo menos 1 minuto entre uma busca e outra. Sem internet, a lista atual continua na tela.
