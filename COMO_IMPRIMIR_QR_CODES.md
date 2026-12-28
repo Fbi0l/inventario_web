@@ -5,7 +5,7 @@
 3. No visualizador do PDF, use **Imprimir**. Escolha papel **A4**, orientação retrato e **tamanho real / escala 100%**.
 4. Recorte nas linhas pontilhadas e fixe cada etiqueta no equipamento correspondente.
 
-São 25 etiquetas por página, com 3,5 × 4,5 cm cada (cabem ao lado do touchpad do notebook). Cada etiqueta apresenta um QR Code de 2,5 cm, TAG (ou identificador), descrição e patrimônio. A margem branca ao redor do QR deve ser preservada ao recortar. Teste uma etiqueta com o leitor do celular antes de imprimir muitas cópias.
+São 16 etiquetas por página, com 4,5 × 5,5 cm cada (cabem ao lado do touchpad do notebook). Cada etiqueta apresenta um QR Code de 3,3 cm, TAG (ou identificador), descrição e patrimônio. A margem branca ao redor do QR deve ser preservada ao recortar. Teste uma etiqueta com o leitor do celular antes de imprimir muitas cópias.
 
 A impressão inclui só os equipamentos que aparecem na lista filtrada. Sem pesquisa nem filtro, ou pelo atalho do Painel geral, saem todos os do **ciclo ativo**. Períodos arquivados não entram na impressão. O PDF tem tantas páginas A4 quantas forem necessárias. As contas com acesso de leitura aos equipamentos também podem gerar as etiquetas.
 

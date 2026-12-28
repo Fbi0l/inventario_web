@@ -5,7 +5,7 @@ Sistema de inventário patrimonial
 
 - **Equipamentos:** o botão Exportar e as Etiquetas QR (A4) saem só com o que a lista mostra (pesquisa, categoria e situação). Sem filtro, sai tudo, como antes. O arquivo traz a pesquisa no cabeçalho e no nome.
 - **Relatórios:** novo campo de pesquisa. Quem pesquisa em Equipamentos e abre Relatórios já encontra a mesma pesquisa preenchida.
-- **Etiquetas menores:** 3,5 × 4,5 cm (eram 6 × 6,2 cm), 25 por folha A4. As já coladas continuam valendo.
+- **Etiquetas menores:** 4,5 × 5,5 cm (eram 6 × 6,2 cm), 16 por folha A4. As já coladas continuam valendo.
 - **Painel geral:** o atalho "Imprimir etiquetas QR" continua gerando todas.
 - A pesquisa aceita o plural: "notebooks" encontra "Notebook Dell".
 - Só o site muda: não há SQL nem função para publicar. Teste: `tests/filtro-exportacao-ui.cjs`.

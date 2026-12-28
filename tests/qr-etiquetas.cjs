@@ -15,11 +15,11 @@ const api=new Function('window','document','QRCode','db','$',fs.readFileSync('qr
  const rows=await api.fetchEquipmentForQrLabels(()=>false);assert.equal(rows.length,501);assert.deepEqual(ranges,[[0,499],[500,999]]);assert.equal(rows[1].tag,'TI-2');
  await assert.rejects(()=>api.buildQrLabelsPdf([]),/Nenhum equipamento/);
  await assert.rejects(()=>api.buildQrLabelsPdf(rows,()=>{},()=>true),/cancelada/);
- const bytes=await api.buildQrLabelsPdf(rows.slice(0,26));const pdf=await PDFLib.PDFDocument.load(bytes);
+ const bytes=await api.buildQrLabelsPdf(rows.slice(0,17));const pdf=await PDFLib.PDFDocument.load(bytes);
  assert.equal(pdf.getPageCount(),2);for(const page of pdf.getPages()){assert.ok(Math.abs(page.getWidth()-595.2756)<.01);assert.ok(Math.abs(page.getHeight()-841.8898)<.01);}
  if(process.env.QR_LABELS_TEST_PDF)fs.writeFileSync(process.env.QR_LABELS_TEST_PDF,bytes);
  const src=fs.readFileSync('app.js','utf8');const matcher=src.slice(src.indexOf('function equipmentFromQr('),src.indexOf('async function stopQrReader('));
  const scan=new Function('state',matcher+';return equipmentFromQr;')({equipment:rows});
  assert.equal(scan(JSON.stringify({id:rows[0].id})).id,rows[0].id);
- dom.window.close();console.log('Etiquetas aprovadas: paginacao completa, A4, 25 por pagina, entrada vazia, cancelamento e compatibilidade do leitor.');
+ dom.window.close();console.log('Etiquetas aprovadas: paginacao completa, A4, 16 por pagina, entrada vazia, cancelamento e compatibilidade do leitor.');
 })().catch(e=>{console.error(e);dom.window.close();process.exit(1)});
