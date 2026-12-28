@@ -1,6 +1,13 @@
 # inventario_web
 Sistema de inventário patrimonial
 
+### Atualizar o aplicativo (1.15.0)
+
+- Botão **Atualizar aplicativo** no menu (no celular, em **Mais**): procura versão nova e atualiza na hora, sem sair da conta.
+- O sistema também confere sozinho ao abrir, ao voltar para a aba e a cada 15 minutos. Havendo versão nova, mostra o aviso **Nova versão disponível** com o botão **Atualizar agora**. Nunca recarrega sem a pessoa clicar.
+- A versão publicada é lida do `?v=` do `instalar.js` no `index.html`: **toda publicação precisa subir a versão**, senão ninguém é avisado.
+- Só o site muda: não há SQL nem função para publicar. Teste: `tests/atualizar-aplicativo-ui.cjs`.
+
 ### Relatório e etiquetas só do que foi pesquisado (1.14.0)
 
 - **Equipamentos:** o botão Exportar e as Etiquetas QR (A4) saem só com o que a lista mostra (pesquisa, categoria e situação). Sem filtro, sai tudo, como antes. O arquivo traz a pesquisa no cabeçalho e no nome.

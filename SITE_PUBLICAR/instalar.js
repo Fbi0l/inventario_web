@@ -1,4 +1,5 @@
-/* Inventário instalável (1.6.0): registra o service worker e mostra o aviso "Instalar" no Painel geral. */
+/* Inventário instalável (1.6.0): registra o service worker e mostra o aviso "Instalar" no Painel geral.
+   Atualização do aplicativo (1.15.0): avisa quando há versão nova publicada e atualiza pelo botão. */
 (function(){
   'use strict';
   const $=id=>document.getElementById(id);
@@ -31,5 +32,63 @@
     });
     $('installClose').addEventListener('click',()=>{gravar('inventarioInstalarDispensado','1');esconder();});
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar);else iniciar();
+  /* A versão instalada e a publicada são lidas do mesmo lugar: o "?v=" deste arquivo no index.html. */
+  const VERSAO=/instalar\.js\?v=(\d+(?:\.\d+)*)/;
+  const atual=(VERSAO.exec((document.currentScript||{}).src||'')||[])[1]||'';
+  const ESPERA_MS=5*60000,REPETIR_MS=15*60000;
+  let ultima=0,consultando=false;
+  const maisNova=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0;}return false;};
+  const avisar=(texto,bom)=>{message('globalMessage',texto,bom);showToast(texto,bom);};
+  async function versaoPublicada(){
+    const r=await fetch('./index.html',{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const v=(VERSAO.exec(await r.text())||[])[1];
+    if(!v)throw new Error('versão não encontrada');
+    return v;
+  }
+  /* Devolve a versão nova, '' se já está em dia ou null se não deu para consultar. */
+  async function verificar(){
+    if(!atual||consultando)return null;
+    consultando=true;
+    try{
+      const v=await versaoPublicada();ultima=Date.now();
+      const nova=maisNova(v,atual)?v:'';
+      if(nova)$('updateTitle').textContent='Nova versão disponível: '+nova;
+      $('updateBanner').classList.toggle('hidden',!nova);
+      $('updateAppBtn').classList.toggle('has-update',!!nova);
+      return nova;
+    }catch(e){console.warn('Versão nova não consultada:',e&&e.message);return null;}
+    finally{consultando=false;}
+  }
+  async function atualizar(){
+    $('updateNowBtn').disabled=$('updateAppBtn').disabled=true;$('updateNowBtn').textContent='Atualizando…';
+    try{
+      // Traz a página nova para o lugar da cópia guardada pelo navegador antes de recarregar.
+      const r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)throw new Error('HTTP '+r.status);
+      if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update().catch(()=>{});}
+      location.reload();
+    }catch(_){
+      $('updateNowBtn').disabled=$('updateAppBtn').disabled=false;$('updateNowBtn').textContent='Atualizar agora';
+      avisar('Não foi possível atualizar. Confira a internet e tente de novo.',false);
+    }
+  }
+  async function pedirAtualizacao(){
+    const botao=$('updateAppBtn');botao.disabled=true;$('updateAppText').textContent='Verificando…';
+    const nova=await verificar();
+    $('updateAppText').textContent='Atualizar aplicativo';botao.disabled=false;setNavMore(false);
+    if(nova)return atualizar();
+    if(nova==='')avisar(`Você já está com a versão mais nova (${atual}).`,true);
+    else avisar('Não foi possível verificar agora. Confira a internet e tente de novo.',false);
+  }
+  function iniciarAtualizacao(){
+    if(!$('updateAppBtn'))return;
+    $('updateAppBtn').addEventListener('click',pedirAtualizacao);
+    $('updateNowBtn').addEventListener('click',atualizar);
+    $('refreshBtn').addEventListener('click',()=>{verificar();});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-ultima>ESPERA_MS)verificar();});
+    setInterval(()=>{if(document.visibilityState==='visible')verificar();},REPETIR_MS);
+    verificar();
+  }
+  const aoAbrir=()=>{iniciar();iniciarAtualizacao();};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',aoAbrir);else aoAbrir();
 })();
