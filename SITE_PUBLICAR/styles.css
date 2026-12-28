@@ -313,3 +313,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* Pesquisa nos relatórios e aviso do filtro (1.14.0). */
 .report-search{grid-column:1/-1}
 #equipmentFilterInfo:empty{display:none}
+/* Atualização do aplicativo (1.15.0). */
+.update-banner{display:flex;align-items:center;gap:14px;padding:14px 18px;margin-bottom:14px;border-left:4px solid var(--primary)}
+.update-banner.hidden{display:none}
+#updateAppBtn.has-update::after{content:"";width:9px;height:9px;margin-left:auto;border-radius:50%;background:#e8622c;flex:none}
+@media(max-width:640px){.update-banner{flex-wrap:wrap}.update-banner .primary{width:100%}}

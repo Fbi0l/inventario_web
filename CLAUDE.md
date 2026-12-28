@@ -23,6 +23,7 @@ Sistema de inventário patrimonial **compartilhado pela Embrag e pela ASBRAS**: 
 ## Versão e publicação
 
 - A versão aparece em `index.html` (`?v=` e rodapés), `sw.js` (nome do cache) e `package.json`; registrar no topo do `README.md`, com a ordem de publicação (SQL antes do site quando o site depender do banco).
+- **Toda mudança no site sobe a versão**, inclusive a do `instalar.js?v=` no `index.html`: é por ela que o aplicativo instalado avisa que há atualização (1.15.0).
 - Mudanças por **pull request** (`gh api repos/Fbi0l/inventario_web/pulls ...`; o GraphQL é bloqueado aqui), esperando o Check-up verde antes de juntar (squash).
 
 ## Testes

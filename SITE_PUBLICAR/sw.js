@@ -3,7 +3,7 @@
    - NUNCA guarda nada do Supabase (login, equipamentos, movimentações, termos em PDF): esses pedidos passam direto.
    - Rede primeiro: com internet, sempre usa a versão publicada mais nova; a cópia só é usada sem conexão. */
 'use strict';
-const CACHE = 'inventario-app-v11';
+const CACHE = 'inventario-app-v12';
 const PERMITIDOS = [self.location.origin, 'https://cdn.jsdelivr.net', 'https://cdn.sheetjs.com'];
 
 self.addEventListener('install', ev => {
@@ -19,6 +19,8 @@ self.addEventListener('fetch', ev => {
   const url = new URL(req.url);
   // Só GET de arquivos do próprio site (dentro da pasta do app) e dos CDNs fixos; todo o resto passa direto, sem cópia.
   if (req.method !== 'GET' || !PERMITIDOS.includes(url.origin)) return;
+  // A consulta de versão nova e a atualização (1.15.0) vão direto à internet: sem conexão precisam falhar, não responder com a cópia.
+  if (req.mode !== 'navigate' && (req.cache === 'no-store' || req.cache === 'reload')) return;
   if (url.origin === self.location.origin && !url.pathname.startsWith(new URL(self.registration.scope).pathname)) return;
   ev.respondWith((async () => {
     const cache = await caches.open(CACHE);
